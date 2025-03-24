@@ -116,40 +116,86 @@ To update the package with a new version:
 
 3. Build and upload the new version following the steps above.
 
-## Automating with GitHub Actions (Optional)
+## Automated Release Process
 
-You can automate the publishing process using GitHub Actions. Create a workflow file at `.github/workflows/publish.yml`:
+We've implemented a comprehensive automated release process using GitHub Actions and helper scripts.
 
-```yaml
-name: Publish to PyPI
+### Release Helper Script
 
-on:
-  release:
-    types: [created]
+A Python script is provided to automate the release process:
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v2
-    - name: Set up Python
-      uses: actions/setup-python@v2
-      with:
-        python-version: '3.x'
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install build twine
-    - name: Build and publish
-      env:
-        TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
-        TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
-      run: |
-        python -m build
-        twine upload dist/*
+```bash
+# To create a new patch release (0.1.0 -> 0.1.1)
+python scripts/release.py patch
+
+# To create a new minor release (0.1.0 -> 0.2.0)
+python scripts/release.py minor
+
+# To create a new major release (0.1.0 -> 1.0.0)
+python scripts/release.py major
 ```
 
-With this workflow, creating a new release on GitHub will automatically build and publish the package to PyPI.
+This script will:
+1. Update the version in both `pyproject.toml` and `setup.py`
+2. Add a new version entry to `CHANGELOG.md`
+3. Commit the changes
+4. Create a git tag for the release
+
+After running the script, you'll need to push the changes and tag:
+```bash
+git push origin main && git push origin v0.1.1
+```
+
+### GitHub Actions Workflows
+
+We have set up several GitHub Actions workflows to automate the release process:
+
+1. **Python Package Workflow** (`.github/workflows/python-package.yml`):
+   - Runs tests on multiple Python versions
+   - Builds the package
+   - Publishes to TestPyPI on pushes to main
+   - Publishes to PyPI when a tag is pushed
+
+2. **Release Workflow** (`.github/workflows/release.yml`):
+   - Creates a GitHub Release when a tag is pushed
+   - Extracts release notes from CHANGELOG.md
+   - Adds installation instructions to the release
+
+### Setting Up GitHub Secrets
+
+For the workflows to function properly, you need to add the following secrets to your GitHub repository:
+
+1. Go to your repository on GitHub
+2. Navigate to Settings > Secrets and variables > Actions
+3. Add the following secrets:
+   - `PYPI_USERNAME`: Your PyPI username or `__token__` if using API token
+   - `PYPI_PASSWORD`: Your PyPI password or API token
+   - `TEST_PYPI_USERNAME`: Your TestPyPI username or `__token__` if using API token
+   - `TEST_PYPI_PASSWORD`: Your TestPyPI password or API token
+
+### Code Quality Tools
+
+We've also set up pre-commit hooks to ensure code quality and consistency:
+
+1. Install pre-commit:
+   ```bash
+   pip install pre-commit
+   pre-commit install
+   ```
+
+2. The pre-commit hooks will:
+   - Format code with black
+   - Sort imports with isort
+   - Check for linting issues with flake8
+   - Ensure version consistency between files
+   - Check for common issues like trailing whitespace
+
+### Dependabot Configuration
+
+We've configured Dependabot to automatically update dependencies:
+- GitHub Actions dependencies are checked weekly
+- Python dependencies are checked weekly
+- Pull requests are created automatically for updates
 
 ## Additional Resources
 

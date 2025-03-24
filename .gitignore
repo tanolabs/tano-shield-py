@@ -119,4 +119,11 @@ dmypy.json
 *.swp
 *.swo
 
+# Custom scripts
 publish_to_pypi.sh
+
+# Pre-commit
+.pre-commit-cache/
+
+# Coverage
+coverage/
