@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tano-shield"
+version = "0.1.0"
+description = "API client for Tano Shield AI security services"
+readme = "README.md"
+authors = [
+    {name = "Tano Labs", email = "security@tanolabs.com"}
+]
+license = "MIT"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Operating System :: OS Independent",
+]
+keywords = ["ai", "security", "firewall", "pii", "redaction", "tano", "shield"]
+dependencies = [
+    "requests>=2.25.0",
+]
+requires-python = ">=3.10"
+
+[project.urls]
+Homepage = "https://github.com/tanolabs/tano-shield-py"
+"Bug Tracker" = "https://github.com/tanolabs/tano-shield-py/issues"
+
+[tool.setuptools]
+packages = ["tano_shield", "tano_shield.core", "tano_shield.firewall", "tano_shield.pii"]
